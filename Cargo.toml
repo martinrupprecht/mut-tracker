@@ -1,0 +1,12 @@
+[package]
+name = "mut-tracker"
+version = "0.1.0"
+edition = "2024"
+
+description = "A lightweight wrapper that tracks mutable accesses to an inner value."
+license = "MIT"
+
+repository = "https://github.com/martinrupprecht/mut-tracker"
+readme = "README.md"
+
+[dependencies]
