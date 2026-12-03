@@ -1,3 +1,4 @@
+#[cfg(feature = "std")]
 use std::{
     borrow::{Borrow, BorrowMut},
     error::Error,
@@ -475,6 +476,7 @@ impl<T: Copy> Tracker<T> {
 /// Provides immutable access to the tracked value.
 ///
 /// Immutable access does not affect the access status.
+#[cfg(feature = "std")]
 impl<T> Deref for Tracker<T> {
     type Target = T;
     fn deref(&self) -> &Self::Target {
@@ -485,18 +487,21 @@ impl<T> Deref for Tracker<T> {
 /// Provides mutable access to the tracked value.
 ///
 /// Mutable access automatically marks the tracker as accessed.
+#[cfg(feature = "std")]
 impl<T> DerefMut for Tracker<T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.get_mut()
     }
 }
 
+#[cfg(feature = "std")]
 impl<T> Borrow<T> for Tracker<T> {
     fn borrow(&self) -> &T {
         &self.inner
     }
 }
 
+#[cfg(feature = "std")]
 impl<T> BorrowMut<T> for Tracker<T> {
     fn borrow_mut(&mut self) -> &mut T {
         self.get_mut()
@@ -540,14 +545,14 @@ impl<T: Eq> Eq for Tracker<T> {}
 ///
 /// The access status is ignored during comparison.
 impl<T: PartialOrd> PartialOrd for Tracker<T> {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
         self.inner.partial_cmp(&other.inner)
     }
 }
 
 /// Compares trackers' inner value to an other value of the same type.
 impl<T: PartialOrd> PartialOrd<T> for Tracker<T> {
-    fn partial_cmp(&self, other: &T) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &T) -> Option<core::cmp::Ordering> {
         self.inner.partial_cmp(other)
     }
 }
@@ -556,18 +561,20 @@ impl<T: PartialOrd> PartialOrd<T> for Tracker<T> {
 ///
 /// The access status is ignored during comparison.
 impl<T: Ord> Ord for Tracker<T> {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
         self.inner.cmp(&other.inner)
     }
 }
 
 /// Formats the inner value using its [`Display`] implementation.
+#[cfg(feature = "std")]
 impl<T: Display> Display for Tracker<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.inner.fmt(f)
     }
 }
 
+#[cfg(feature = "std")]
 impl<T: Error> Error for Tracker<T> {}
 
 impl<T> From<T> for Tracker<T> {
@@ -605,15 +612,19 @@ impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Tracker<T> {
 #[cfg(test)]
 mod tests {
     use crate::Tracker;
+
+    #[cfg(feature = "std")]
     use std::borrow::{Borrow, BorrowMut};
 
     fn read(_input: &[u8]) {}
 
+    #[cfg(feature = "std")]
     fn push_one(input: &mut Vec<u8>) {
         input.push(1);
     }
 
     #[test]
+    #[cfg(feature = "std")]
     fn deref() {
         let mut tracker = Tracker::new(vec![1, 2, 3]);
 
@@ -626,6 +637,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "std")]
     fn borrow() {
         let mut tracker = Tracker::new(10);
 

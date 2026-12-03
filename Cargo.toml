@@ -10,7 +10,8 @@ repository = "https://github.com/martinrupprecht/mut-tracker"
 readme = "README.md"
 
 [features]
-default = []
+default = ["std"]
+std = []
 serde = ["dep:serde"]
 
 [dependencies]
