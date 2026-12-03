@@ -8,6 +8,7 @@ repository = "https://github.com/martinrupprecht/mut-tracker"
 readme = "README.md"
 keywords = ["tracker", "mutation", "access", "wrapper"]
 categories = ["rust-patterns", "no-std"]
+documentation = "https://docs.rs/platform_types"
 
 [features]
 default = ["std"]

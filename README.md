@@ -1,5 +1,9 @@
 # mut-tracker
 
+[![Crates.io](https://img.shields.io/crates/v/mut-tracker)](https://crates.io/crates/mut-tracker)
+[![Documentation](https://docs.rs/mut-tracker/badge.svg)](https://docs.rs/mut-tracker/)
+[![License](https://img.shields.io/crates/l/mut-tracker)](LICENSE)
+
 A lightweight wrapper that tracks mutable accesses to an inner value.
 
 `Tracker<T>` provides transparent access to an inner value while keeping track of whether it has been mutably accessed.
@@ -8,11 +12,33 @@ The access status is automatically set whenever mutable access is requested, reg
 
 The tracker also provides methods to manually manage its access status and to conditionally update the tracked value.
 
+## Installation
+
+Run the following cargo command in your project directory:
+
+```bash
+cargo add mut-tracker
+```
+
+Or add the following line to your Cargo.toml:
+
+```toml
+mut-tracker = "0.1.0"
+```
+
 ## Features
 
 - **Automatic access tracking:** Mutable access through `Tracker::get_mut`, `DerefMut`, `BorrowMut` or `AsMut` marks the tracker as accessed.
 - **Explicit status management:** Manually set, get or reset the access status.
 - **Transparent wrapper:** Supports common traits such as `Deref`, `Borrow`, `AsRef`, `Display`, `Clone` and comparison traits.
+
+## Important
+
+`Tracker<T>` tracks mutable accesses, not actual modifications.
+
+For example, obtaining a mutable reference marks the tracker as accessed even if the inner value remains unchanged.
+
+The exception is `Tracker::checked_set`, which only marks the tracker as accessed when the new value differs from the current value.
 
 ## Examples
 
@@ -90,11 +116,3 @@ fn main() {
     assert!(tracker.get_accessed());
 }
 ```
-
-## Important
-
-`Tracker<T>` tracks mutable accesses, not actual modifications.
-
-For example, obtaining a mutable reference marks the tracker as accessed even if the inner value remains unchanged.
-
-The exception is `Tracker::checked_set`, which only marks the tracker as accessed when the new value differs from the current value.
