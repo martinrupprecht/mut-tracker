@@ -23,35 +23,46 @@ fn main() {
     let mut tracker = Tracker::new(10);
 
     // Initially, the value has not been accessed.
-    assert!(!tracker.was_accessed());
+    assert!(!tracker.get_accessed());
 
     // Immutable access does not affect the status.
-    let _ref = tracker.get();
-    assert!(!tracker.was_accessed());
+    let inner_ref = tracker.get();
+    assert_eq!(*inner_ref, 10);
+    let inner_clone = tracker.get_cloned();
+    assert_eq!(inner_clone, 10);
+    let inner_copy = tracker.get_copied();
+    assert_eq!(inner_copy, 10);
+    assert!(!tracker.get_accessed());
+
+    // Easy comparison
+    assert_eq!(tracker, 10);
+    assert!(tracker > 5);
 
     // Mutable access marks the tracker as accessed.
-    let _mut_ref = tracker.get_mut();
-    assert!(tracker.was_accessed());
-
-    // Retrieve and reset the access status.
-    assert!(tracker.take_accessed());
-    assert!(!tracker.was_accessed());
-
-    // Update the tracked value.
     tracker.set(20);
-    assert!(tracker.was_accessed());
-    assert_eq!(*tracker.get(), 20);
+    *tracker.get_mut() += 10;
+    assert!(tracker.get_accessed());
+    assert_eq!(*tracker.get(), 30);
+
+    // Reset access status
+    tracker.reset_accessed();
+    assert!(!tracker.get_accessed());
 
     // Conditional update.
-    tracker.reset();
-    assert!(!tracker.checked_set(20));
-    assert!(!tracker.was_accessed());
-    assert_eq!(*tracker.get(), 20);
+    assert!(!tracker.checked_set(30));
+    assert!(!tracker.get_accessed());
+    assert!(tracker.checked_set(40));
+    assert!(tracker.get_accessed());
 
-    assert!(tracker.checked_set(30));
-    assert!(tracker.was_accessed());
-    assert_eq!(*tracker.get(), 30);
-}
+    // Easy access check
+    if let Some(inner) = tracker.get_if_accessed() {
+        assert_eq!(*inner, 40);
+    }
+
+    // Retrieve tracked value
+    let inner = tracker.into_inner();
+    assert_eq!(inner, 40);
+}                                                   
 ```
 
 `Tracker<T>` also works with [deref coercion](https://doc.rust-lang.org/std/ops/trait.Deref.html#deref-coercion):
@@ -72,11 +83,11 @@ fn main() {
 
     // immutable deref coercion
     read(&tracker);
-    assert!(!tracker.was_accessed());
+    assert!(!tracker.get_accessed());
 
     // mutable deref coercion
     write(&mut tracker);
-    assert!(tracker.was_accessed());
+    assert!(tracker.get_accessed());
 }
 ```
 
